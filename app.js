@@ -108,7 +108,7 @@ function cardMarkup(movie) {
         onload="this.closest('.movie-card').classList.remove('is-loading')"
         onerror="this.onerror=null;this.src='${imageFallback}';this.closest('.movie-card').classList.remove('is-loading')" />
       <div class="card-topline"><span class="card-badge ${isSaved ? 'lime' : ''}">${isSaved ? 'MY LIST' : escapeHTML(movie.year)}</span></div>
-      <span class="card-play"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg></span>
+      <span class="card-play"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
       <span class="card-rating">${movie.rating === 'NR' ? 'NEW' : `★ ${escapeHTML(movie.rating)}`}</span>
     </div>
     <div class="card-copy"><h4 class="card-title">${escapeHTML(movie.title)}</h4>
