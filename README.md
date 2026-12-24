@@ -1,37 +1,29 @@
 # NxtPlay — Unlimited Entertainment
 
-A responsive, dark-cinema movie discovery demo. It includes a featured title, horizontal title rails, title search, genre filtering, movie detail dialogs, a browser-persisted My List, and a download panel with a safe provider adapter.
+NxtPlay is a responsive movie-discovery demo. Its catalogue, posters, backdrops, release dates, ratings, genres, synopses and cast details are retrieved from The Movie Database (TMDB).
 
-## Run locally
+## TMDB integration
 
-Open `index.html` in a browser. No build step or package install is required. The optional `/api/download-links` serverless endpoint runs on Vercel; it is not required for the browse interface.
+- The browser calls the same-origin `/api/tmdb` Vercel function.
+- The serverless function proxies an allow-listed subset of TMDB v3 endpoints.
+- The TMDB Read Access Token is stored as the Vercel sensitive environment variable `TMDB_API_READ_ACCESS_TOKEN`.
+- The token is never included in browser JavaScript or committed to this repository.
+- The proxy caches catalogue and detail responses at the Vercel edge.
+- The initial catalogue uses weekly trending movies, now-playing movies in Nigeria, and top-rated movies.
+- Search uses TMDB's movie search endpoint. Movie details include credits and trailer metadata.
 
-## What's real and what's demo data
+## Setup
 
-- `assets/movie.png` is the logo retrieved from the connected Google Drive account and is used for the site mark and favicon.
-- The 16 catalogue entries and all film metadata are invented sample content.
-- Poster and backdrop artwork uses remote Unsplash image URLs and loads lazily in the catalogue.
-- The Stream action opens a preview shell. No copyrighted film files or unlicensed playback streams are bundled.
-- Download quality cards stay inactive unless a supported, licensed provider endpoint is connected.
+Add `TMDB_API_READ_ACCESS_TOKEN` in Vercel Project Settings → Environment Variables. Use the sensitive type and Production/Preview targets, then redeploy.
 
-## Thenkiri integration status
+## Attribution
 
-The public Thenkiri pages and its own download guide were checked for this demo. The guide describes selecting a movie's download button, following a redirect to an external file host, then creating a download link. It does not document a public REST endpoint, request schema, or API-key process. This project therefore does **not** invent an endpoint or call an unrelated third-party API.
+This product uses the TMDB API but is not endorsed or certified by TMDB. Movie and television data and images are provided by TMDB. The TMDB logo and attribution appear in the website footer. See [TMDB's API FAQ](https://developer.themoviedb.org/docs/faq) and [authentication documentation](https://developer.themoviedb.org/docs/authentication-application).
 
-The frontend's single `fetchDownloadLinks(movieId)` function calls `/api/download-links`. The optional Vercel function at `api/download-links.js` is a server-side adapter and expects the provider to supply an approved API contract. When that contract is available, configure these Vercel **Production** (and Preview if needed) environment variables:
+## Download integration
 
-- `THENKIRI_API_BASE_URL` — the official API base URL supplied by Thenkiri.
-- `THENKIRI_API_DOWNLOAD_PATH` — the official download-resolution path. The adapter currently passes `movieId` as a query parameter; adjust the server-side adapter if the provider requires a page URL or another identifier.
-- `THENKIRI_API_KEY` — optional secret, only if Thenkiri requires it. Keep this value in Vercel's server-side environment; never add it to `app.js` or a public repository.
+External download providers are not connected in this update. The details page reserves the download action for a later integration with authorised sources. NxtPlay does not host movie files.
 
-Expected adapter response: JSON `{ "links": [{ "quality": "1080p", "size": "1.8 GB", "url": "https://..." }] }`. Only HTTP(S) download URLs are returned to the browser. Add a mapping from these demo movie IDs to provider page URLs when replacing the invented catalogue with real, licensed catalogue entries. Redeploy after adding the variables.
+## Local preview
 
-**The exact go-live dependency:** obtain the official endpoint, identifier format, response schema, and authentication requirements from Thenkiri. None of those API details were documented in the public guidance available for this build.
-
-## Deploy on Vercel
-
-Connect the GitHub repository and use the `Other` framework preset, repository root `/`, and no build command. Vercel serves `index.html`, `styles.css`, `app.js`, and `assets/movie.png` as static assets; `api/download-links.js` is an optional serverless function.
-
-## Important
-
-This is a frontend demonstration, not a licensed movie distribution service. Replace sample titles, images, stream sources, and download links only with content you own or are authorised to distribute.
+Serve this folder from a local web server with a compatible serverless-function runtime to exercise `/api/tmdb`; the frontend is not intended to call TMDB directly with a secret token.

@@ -1,75 +1,380 @@
-/* NxtPlay demo configuration.
-   TheNkiri has not published a documented public download API in the public guidance checked for this demo.
-   Configure a secure Vercel proxy only after obtaining an official endpoint/contract. Never put a secret API key here.
+/* NxtPlay — live catalogue powered by The Movie Database (TMDB).
+   The TMDB Read Access Token is only used by /api/tmdb on the server.
+   External download providers are intentionally not connected in this phase.
 */
-const THENKIRI_DOWNLOAD_ADAPTER_URL = "/api/download-links";
-
-const movies = [
- {id:"last-signal",title:"The Last Signal",year:2026,rating:"9.2",genre:"Sci-Fi",runtime:"2h 08m",category:"original",badge:"NXTPLAY ORIGINAL",cast:"Ari Vale, Naomi Reed, Daniel Kade",synopsis:"When a mysterious transmission reaches Earth, a signal analyst discovers that the message is not a warning — it is a countdown. With the world listening, one impossible choice could change what humanity becomes.",poster:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1900&q=88"},
- {id:"velvet-horizon",title:"Velvet Horizon",year:2026,rating:"8.7",genre:"Romance",runtime:"1h 54m",category:"latest",badge:"NEW RELEASE",cast:"Mira Sol, Julian Park, Sade Cole",synopsis:"Two strangers take the same midnight train every Friday. One knows where the journey ends; the other is still learning how to begin again.",poster:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1900&q=85"},
- {id:"ashes-of-lagos",title:"Ashes of Lagos",year:2025,rating:"8.9",genre:"Drama",runtime:"2h 16m",category:"trending",badge:"TRENDING",cast:"Tobi Akin, Amara James, Femi Bako",synopsis:"In a city that never forgets, a young investigative journalist follows a missing-person case into the heart of a family secret that shaped an entire neighbourhood.",poster:"https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1900&q=85"},
- {id:"midnight-protocol",title:"Midnight Protocol",year:2026,rating:"8.8",genre:"Thriller",runtime:"1h 49m",category:"latest",badge:"NEW RELEASE",cast:"Theo Grant, Lena Wu, Idris Bell",synopsis:"A cybersecurity specialist receives a message from a future version of herself. The instructions are precise. The consequences are anything but.",poster:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=760&q=85&sat=-25",backdrop:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1900&q=85"},
- {id:"blue-hour",title:"Blue Hour",year:2025,rating:"8.4",genre:"Drama",runtime:"1h 42m",category:"trending",badge:"AUDIENCE PICK",cast:"Nia Brooks, Caleb Stone, Imani Grey",synopsis:"A photographer returns to her coastal hometown and finds that the people she left behind have been quietly rewriting the story she remembers.",poster:"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1900&q=85"},
- {id:"kingdom-of-dust",title:"Kingdom of Dust",year:2025,rating:"8.6",genre:"Adventure",runtime:"2h 21m",category:"original",badge:"NXTPLAY ORIGINAL",cast:"Rami Noor, Asha Malik, Kofi Mensah",synopsis:"Across a forgotten desert kingdom, an apprentice mapmaker uncovers a route that could restore a lost civilisation — or awaken the reason it disappeared.",poster:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1900&q=85"},
- {id:"glass-harbour",title:"Glass Harbour",year:2024,rating:"8.1",genre:"Mystery",runtime:"1h 58m",category:"trending",badge:"CULT FAVOURITE",cast:"Elise Hart, Marcus Vale, Jo Park",synopsis:"A marine biologist returns to a fog-covered island to investigate a research vessel that arrived empty — with every clock aboard stopped at the same minute.",poster:"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=760&q=85&sat=-40",backdrop:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1900&q=85"},
- {id:"neon-saints",title:"Neon Saints",year:2026,rating:"8.5",genre:"Action",runtime:"1h 57m",category:"latest",badge:"NEW RELEASE",cast:"Kai Mercer, Zuri Lane, Noah Cruz",synopsis:"In a city powered by secrets, an ex-getaway driver is pulled into one final job that puts every loyalty — and the future of the city — on the line.",poster:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=760&q=85&sat=30",backdrop:"https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1900&q=85"},
- {id:"quiet-between",title:"The Quiet Between",year:2025,rating:"8.3",genre:"Romance",runtime:"1h 46m",category:"original",badge:"NXTPLAY ORIGINAL",cast:"Eden Blake, Samira Okafor, Leo Park",synopsis:"A radio host who gives everyone else advice on love begins receiving anonymous letters that challenge everything she believes about connection.",poster:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=760&q=85&sat=-20",backdrop:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1900&q=85"},
- {id:"paper-moons",title:"Paper Moons",year:2024,rating:"8.0",genre:"Fantasy",runtime:"1h 51m",category:"trending",badge:"FAN FAVOURITE",cast:"Milo Hart, Ava Quinn, Rhea Dawn",synopsis:"A young bookbinder discovers that every story she repairs changes something in the real world. Her latest restoration may rewrite the life she knows.",poster:"https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1900&q=85"},
- {id:"echoes-tomorrow",title:"Echoes of Tomorrow",year:2026,rating:"8.9",genre:"Sci-Fi",runtime:"2h 04m",category:"latest",badge:"NEW RELEASE",cast:"Rin Sato, Eli Brooks, Zain Cole",synopsis:"After a citywide blackout, a sound engineer begins hearing fragments of tomorrow hidden inside ordinary recordings. The future is trying to tell her something.",poster:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1900&q=85"},
- {id:"second-sunrise",title:"Second Sunrise",year:2025,rating:"8.2",genre:"Drama",runtime:"1h 39m",category:"original",badge:"NXTPLAY ORIGINAL",cast:"Maya Lane, Theo James, Fola Adeyemi",synopsis:"Three adult siblings return to their childhood home to decide its future. As old memories surface, they discover the home has been keeping more than their photographs.",poster:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1900&q=85"},
- {id:"under-blackwater",title:"Under Blackwater",year:2024,rating:"7.9",genre:"Horror",runtime:"1h 44m",category:"trending",badge:"NIGHT WATCH",cast:"Jules Reed, Nala Price, Ben Kato",synopsis:"A small research crew descends beneath a remote lake and finds a structure that should not exist. Something below has been waiting for the lights to come on.",poster:"https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=760&q=85&sat=-40",backdrop:"https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1900&q=85"},
- {id:"city-of-brass",title:"City of Brass",year:2025,rating:"8.6",genre:"Action",runtime:"2h 01m",category:"original",badge:"NXTPLAY ORIGINAL",cast:"Ayo West, Priya Shah, Malik King",synopsis:"A courier carrying a stolen key becomes the most wanted person in a city built on impossible architecture, old alliances and newer betrayals.",poster:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=760&q=85&sat=45",backdrop:"https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1900&q=85"},
- {id:"thousand-miles",title:"A Thousand Miles North",year:2024,rating:"8.3",genre:"Adventure",runtime:"1h 53m",category:"trending",badge:"EDITOR'S PICK",cast:"Mara Ellis, Finn Cole, Tayo James",synopsis:"Two siblings set out across a frozen landscape to deliver a letter their father never sent. The journey changes what they know about home.",poster:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1900&q=85"},
- {id:"other-side-summer",title:"The Other Side of Summer",year:2026,rating:"8.1",genre:"Comedy",runtime:"1h 36m",category:"latest",badge:"NEW RELEASE",cast:"Lola Finch, Sam Reed, Kemi Rose",synopsis:"A disastrous beach-house booking turns into an unexpected group holiday, where a collection of strangers learns that the best plans are the ones nobody made.",poster:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=760&q=85",backdrop:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1900&q=85"}
+const TMDB_API = '/api/tmdb';
+const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/';
+const imageFallback = 'https://placehold.co/600x900/171a27/c5f36b?text=NxtPlay';
+const backdropFallback = 'https://placehold.co/1600x900/11131f/c5f36b?text=NxtPlay';
+const genreList = [
+  { id: 28, name: 'Action' }, { id: 12, name: 'Adventure' }, { id: 16, name: 'Animation' },
+  { id: 35, name: 'Comedy' }, { id: 80, name: 'Crime' }, { id: 99, name: 'Documentary' },
+  { id: 18, name: 'Drama' }, { id: 10751, name: 'Family' }, { id: 14, name: 'Fantasy' },
+  { id: 36, name: 'History' }, { id: 27, name: 'Horror' }, { id: 10402, name: 'Music' },
+  { id: 9648, name: 'Mystery' }, { id: 10749, name: 'Romance' }, { id: 878, name: 'Sci-Fi' },
+  { id: 53, name: 'Thriller' }, { id: 10752, name: 'War' }, { id: 37, name: 'Western' }
 ];
-
-const byId = id => movies.find(movie => movie.id === id);
-const heroMovie = byId('last-signal');
-const rowData = { 'trending-track': ['ashes-of-lagos','blue-hour','glass-harbour','paper-moons','under-blackwater','thousand-miles','neon-saints'], 'latest-track': ['velvet-horizon','midnight-protocol','neon-saints','echoes-tomorrow','other-side-summer','last-signal','blue-hour'], 'originals-track': ['kingdom-of-dust','quiet-between','second-sunrise','city-of-brass','last-signal','echoes-tomorrow'] };
-const genres = ['All titles','Action','Adventure','Comedy','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller'];
-let activeGenre = 'All titles';
-let selectedMovie = null;
-let watchlist = new Set(JSON.parse(localStorage.getItem('nxtplay-watchlist') || '[]'));
-let toastTimer;
+const genreById = new Map(genreList.map(genre => [genre.id, genre.name]));
+const genreIdByName = new Map(genreList.map(genre => [genre.name, genre.id]));
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
-const imageFallback = 'https://placehold.co/600x900/171a27/c5f36b?text=NxtPlay';
-
-function escapeHTML(value=''){return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
-function toast(message){const node=$('#toast');node.textContent=message;node.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),2400);}
-function cardMarkup(movie){return `<article class="movie-card is-loading" tabindex="0" role="button" data-movie="${movie.id}" aria-label="View ${escapeHTML(movie.title)}"><div class="poster-wrap"><img class="poster-image" src="${movie.poster}" alt="Poster artwork for ${escapeHTML(movie.title)}" loading="lazy" onload="this.closest('.movie-card').classList.remove('is-loading')" onerror="this.src='${imageFallback}';this.closest('.movie-card').classList.remove('is-loading')"/><div class="card-topline"><span class="card-badge ${movie.category==='original'?'lime':''}">${movie.category==='original'?'NXT ORIGINAL':movie.year}</span></div><span class="card-play"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg></span><span class="card-rating">★ ${movie.rating}</span></div><div class="card-copy"><h4 class="card-title">${escapeHTML(movie.title)}</h4><div class="card-sub"><span>${movie.year}</span><span>${escapeHTML(movie.genre)}</span></div></div></article>`;}
-function renderTrack(trackId, ids){const track=document.getElementById(trackId);track.innerHTML=ids.map(id=>byId(id)).filter(Boolean).map(cardMarkup).join('');}
-function renderGenres(){ $('#genre-filters').innerHTML=genres.map(genre=>`<button class="genre-chip ${genre===activeGenre?'active':''}" data-genre="${genre}">${genre}</button>`).join(''); }
-function renderSearch(){const query=$('#search-input').value.trim().toLowerCase();const searching=query.length>0;const results=movies.filter(movie=>(!searching||movie.title.toLowerCase().includes(query))&&(activeGenre==='All titles'||movie.genre===activeGenre));$('#search-results').classList.toggle('hidden',!searching&&activeGenre==='All titles');$('#trending-row').classList.toggle('hidden',searching||activeGenre!=='All titles');$('#latest-row').classList.toggle('hidden',searching||activeGenre!=='All titles');$('#originals').classList.toggle('hidden',searching||activeGenre!=='All titles');if(searching||activeGenre!=='All titles'){$('#search-heading').textContent=searching?`Results for “${$('#search-input').value.trim()}”`:activeGenre;$('#search-subtitle').textContent=`${results.length} ${results.length===1?'title':'titles'} found`;$('#search-grid').innerHTML=results.length?results.map(cardMarkup).join(''):'<div class="empty-state">No titles found. Try another search or genre.</div>';}}
-function openModal(id){const el=document.getElementById(id);el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');}
-function closeModal(id){const el=document.getElementById(id);el.classList.remove('open');el.setAttribute('aria-hidden','true');if(!$$('.modal-backdrop.open').length)document.body.classList.remove('modal-open');}
-function openDetail(movie){selectedMovie=movie;$('#detail-art').style.backgroundImage=`linear-gradient(90deg,rgba(8,9,16,.2),transparent),url("${movie.backdrop}")`;$('#detail-kicker').textContent=movie.badge||'NXTPLAY SELECTION';$('#detail-title').textContent=movie.title;$('#detail-meta').innerHTML=`<strong>★ ${movie.rating}</strong><span>${movie.year}</span><span>${movie.runtime}</span><span>${movie.genre}</span><span>4K-ready artwork</span>`;$('#detail-synopsis').textContent=movie.synopsis;$('#detail-cast').textContent=movie.cast;$('#detail-runtime').textContent=movie.runtime;$('#detail-genre').textContent=movie.genre;$('#detail-save').innerHTML=watchlist.has(movie.id)?'<span>✓</span> In my list':'<span>＋</span> My list';$('#download-panel').classList.add('hidden');$('#download-options').innerHTML='';openModal('detail-modal');}
-async function fetchDownloadLinks(movieId){
-  // Calls the site's same-origin Vercel adapter. It returns an inactive fallback until a supported provider endpoint is configured server-side.
-  try{const response=await fetch(`${THENKIRI_DOWNLOAD_ADAPTER_URL}?movieId=${encodeURIComponent(movieId)}`,{headers:{Accept:'application/json'}});const data=await response.json().catch(()=>({}));if(!response.ok||!Array.isArray(data.links))return {available:false,reason:data.message||'A licensed download source is not connected.',links:[]};return {available:true,links:data.links};}
-  catch(error){return {available:false,reason:'Download service is not reachable in this demo.',links:[]};}
+let activeGenre = 'All titles';
+let selectedMovie = null;
+let heroMovie = null;
+let catalogue = { trending: [], latest: [], topRated: [] };
+let allMovies = [];
+let searchResults = [];
+let searchTimer = null;
+let toastTimer = null;
+let searchSequence = 0;
+let showingWatchlist = false;
+let watchlist = new Set();
+try {
+  watchlist = new Set(JSON.parse(localStorage.getItem('nxtplay-watchlist') || '[]').map(String));
+} catch (error) {
+  watchlist = new Set();
 }
-function renderDownloadOptions(result){const status=$('#download-status');const container=$('#download-options');if(result.available&&result.links.length){status.textContent='SOURCE AVAILABLE';status.style.color='var(--lime)';container.innerHTML=result.links.map(link=>`<a class="download-option" href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHTML(link.quality||'Download')}</strong><span>${escapeHTML(link.size||'File size unavailable')} · Open link ↗</span></a>`).join('');}else{status.textContent='NOT CONNECTED';status.style.color='#f0c976';container.innerHTML=['1080p · Full HD','720p · HD','480p · SD'].map(label=>`<div class="download-option disabled"><strong>${label}</strong><span>Link unavailable · demo only</span></div>`).join('');}}
-function updateWatchlist(){localStorage.setItem('nxtplay-watchlist',JSON.stringify([...watchlist]));$('#watchlist-count').textContent=watchlist.size;if(selectedMovie)$('#detail-save').innerHTML=watchlist.has(selectedMovie.id)?'<span>✓</span> In my list':'<span>＋</span> My list';}
-function openPlayer(movie){$('#player-title').textContent=movie.title.toUpperCase();openModal('player-modal');}
 
-$('#hero-backdrop').style.backgroundImage=`url("${heroMovie.backdrop}")`;
-Object.entries(rowData).forEach(([track,ids])=>renderTrack(track,ids));
-renderGenres();updateWatchlist();
-$('#hero-watch').addEventListener('click',()=>openPlayer(heroMovie));
-$('#hero-details').addEventListener('click',()=>openDetail(heroMovie));
-$('#genre-filters').addEventListener('click',event=>{const button=event.target.closest('[data-genre]');if(!button)return;activeGenre=button.dataset.genre;renderGenres();renderSearch();});
-$('#search-input').addEventListener('input',renderSearch);
-$('#search-input').addEventListener('keydown',event=>{if(event.key==='Escape'){event.target.value='';activeGenre='All titles';renderGenres();renderSearch();}});
-document.addEventListener('click',event=>{const card=event.target.closest('[data-movie]');if(card){const movie=byId(card.dataset.movie);if(movie)openDetail(movie);}});
-document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&document.activeElement.matches('[data-movie]')){event.preventDefault();const movie=byId(document.activeElement.dataset.movie);if(movie)openDetail(movie);}if(event.key==='Escape'){$$('.modal-backdrop.open').forEach(modal=>closeModal(modal.id));}});
-$$('[data-scroll]').forEach(button=>button.addEventListener('click',()=>{const track=document.getElementById(button.dataset.scroll);track.scrollBy({left:Number(button.dataset.dir)*track.clientWidth*.8,behavior:'smooth'});}));
-$$('[data-close]').forEach(button=>button.addEventListener('click',()=>closeModal(button.dataset.close)));
-$$('.modal-backdrop').forEach(backdrop=>backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModal(backdrop.id);}));
-$('#detail-stream').addEventListener('click',()=>{if(selectedMovie)openPlayer(selectedMovie);});
-$('#detail-download').addEventListener('click',async()=>{if(!selectedMovie)return;const panel=$('#download-panel');panel.classList.remove('hidden');$('#download-status').textContent='CHECKING…';$('#download-options').innerHTML='<div class="download-option disabled"><strong>Checking availability</strong><span>Contacting the download adapter…</span></div>';const result=await fetchDownloadLinks(selectedMovie.id);renderDownloadOptions(result);});
-$('#detail-save').addEventListener('click',()=>{if(!selectedMovie)return;if(watchlist.has(selectedMovie.id)){watchlist.delete(selectedMovie.id);toast('Removed from My List');}else{watchlist.add(selectedMovie.id);toast('Added to My List');}updateWatchlist();});
-$('#watchlist-toggle').addEventListener('click',()=>{activeGenre='All titles';$('#search-input').value='';renderGenres();const list=movies.filter(movie=>watchlist.has(movie.id));$('#trending-row').classList.add('hidden');$('#latest-row').classList.add('hidden');$('#originals').classList.add('hidden');$('#search-results').classList.remove('hidden');$('#search-heading').textContent='My list';$('#search-subtitle').textContent=`${list.length} saved ${list.length===1?'title':'titles'}`;$('#search-grid').innerHTML=list.length?list.map(cardMarkup).join(''):'<div class="empty-state">Your list is waiting. Save a film to keep it close.</div>';$('#search-results').scrollIntoView({behavior:'smooth',block:'start'});});
-$('#mobile-menu').addEventListener('click',()=>$('.main-nav').classList.toggle('open'));
-$$('.nav-link').forEach(link=>link.addEventListener('click',()=>$('.main-nav').classList.remove('open')));
-document.addEventListener('keydown',event=>{if(event.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){event.preventDefault();$('#search-input').focus();}});
+function escapeHTML(value = '') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+function toast(message) {
+  const node = $('#toast');
+  if (!node) return;
+  node.textContent = message;
+  node.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove('show'), 2400);
+}
+function imageUrl(path, size = 'w500') {
+  return path ? `${TMDB_IMAGE_BASE}${size}${path}` : imageFallback;
+}
+function backdropUrl(path) {
+  return path ? `${TMDB_IMAGE_BASE}w1280${path}` : backdropFallback;
+}
+function formatYear(date) {
+  return date && /^\d{4}/.test(date) ? date.slice(0, 4) : 'TBA';
+}
+function formatRuntime(minutes) {
+  if (!Number.isFinite(Number(minutes)) || Number(minutes) <= 0) return 'Not listed';
+  const value = Number(minutes);
+  const hours = Math.floor(value / 60);
+  const remainder = value % 60;
+  return hours ? `${hours}h ${String(remainder).padStart(2, '0')}m` : `${remainder}m`;
+}
+function normaliseMovie(movie, category = 'movie') {
+  const ids = movie.genre_ids || (movie.genres || []).map(genre => genre.id);
+  const genres = [...new Set((ids || []).map(id => genreById.get(Number(id))).filter(Boolean))];
+  const date = movie.release_date || movie.first_air_date || '';
+  return {
+    id: String(movie.id),
+    tmdbId: Number(movie.id),
+    title: movie.title || movie.original_title || 'Untitled movie',
+    year: formatYear(date),
+    releaseDate: date,
+    rating: Number(movie.vote_average) > 0 ? Number(movie.vote_average).toFixed(1) : 'NR',
+    voteCount: Number(movie.vote_count || 0),
+    genres,
+    genreIds: (ids || []).map(Number),
+    genre: genres[0] || 'Movie',
+    runtime: formatRuntime(movie.runtime),
+    category,
+    synopsis: movie.overview || 'No synopsis is available for this title yet.',
+    poster: imageUrl(movie.poster_path),
+    backdrop: backdropUrl(movie.backdrop_path),
+    cast: 'Cast details not loaded',
+    tmdbUrl: `https://www.themoviedb.org/movie/${encodeURIComponent(movie.id)}`
+  };
+}
+const movieMap = new Map();
+function rememberMovies(items) {
+  const map = new Map(allMovies.map(movie => [movie.id, movie]));
+  items.forEach(movie => map.set(movie.id, movie));
+  allMovies = [...map.values()];
+  allMovies.forEach(movie => movieMap.set(movie.id, movie));
+}
+function cardMarkup(movie) {
+  const isSaved = watchlist.has(movie.id);
+  return `<article class="movie-card is-loading" tabindex="0" role="button" data-movie="${escapeHTML(movie.id)}" aria-label="View ${escapeHTML(movie.title)}">
+    <div class="poster-wrap">
+      <img class="poster-image" src="${escapeHTML(movie.poster)}" alt="Poster artwork for ${escapeHTML(movie.title)}" loading="lazy"
+        onload="this.closest('.movie-card').classList.remove('is-loading')"
+        onerror="this.onerror=null;this.src='${imageFallback}';this.closest('.movie-card').classList.remove('is-loading')" />
+      <div class="card-topline"><span class="card-badge ${isSaved ? 'lime' : ''}">${isSaved ? 'MY LIST' : escapeHTML(movie.year)}</span></div>
+      <span class="card-play"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg></span>
+      <span class="card-rating">${movie.rating === 'NR' ? 'NEW' : `★ ${escapeHTML(movie.rating)}`}</span>
+    </div>
+    <div class="card-copy"><h4 class="card-title">${escapeHTML(movie.title)}</h4>
+      <div class="card-sub"><span>${escapeHTML(movie.year)}</span><span>${escapeHTML(movie.genre)}</span></div>
+    </div>
+  </article>`;
+}
+function renderTrack(trackId, movies) {
+  const track = document.getElementById(trackId);
+  track.innerHTML = movies.length
+    ? movies.map(cardMarkup).join('')
+    : '<div class="empty-state">No titles are available in this section right now.</div>';
+}
+function renderGenres() {
+  $('#genre-filters').innerHTML = ['All titles', ...genreList.map(genre => genre.name)].map(name =>
+    `<button class="genre-chip ${name === activeGenre ? 'active' : ''}" data-genre="${escapeHTML(name)}">${escapeHTML(name)}</button>`
+  ).join('');
+}
+function setSearchMode(show) {
+  $('#search-results').classList.toggle('hidden', !show);
+  $('#trending-row').classList.toggle('hidden', show);
+  $('#latest-row').classList.toggle('hidden', show);
+  $('#originals').classList.toggle('hidden', show);
+}
+function renderSearchView(message = '') {
+  const query = $('#search-input').value.trim();
+  const filtering = query.length > 0 || activeGenre !== 'All titles' || showingWatchlist;
+  setSearchMode(filtering);
+  if (!filtering) return;
+  let results = showingWatchlist
+    ? allMovies.filter(movie => watchlist.has(movie.id))
+    : query.length
+      ? searchResults
+      : allMovies.filter(movie => activeGenre === 'All titles' || movie.genreIds.includes(genreIdByName.get(activeGenre)));
+  if (!showingWatchlist && activeGenre !== 'All titles') {
+    results = results.filter(movie => movie.genreIds.includes(genreIdByName.get(activeGenre)));
+  }
+  $('#search-heading').textContent = showingWatchlist ? 'My list' : query ? `Results for “${query}”` : activeGenre;
+  $('#search-subtitle').textContent = message || `${results.length} ${results.length === 1 ? 'movie' : 'movies'} found`;
+  $('#search-grid').innerHTML = results.length
+    ? results.map(cardMarkup).join('')
+    : `<div class="empty-state">${showingWatchlist ? 'Your list is waiting. Save a movie to keep it close.' : 'No movies found. Try another search or genre.'}</div>`;
+}
+async function tmdb(path, params = {}) {
+  const url = new URL(TMDB_API, window.location.origin);
+  url.searchParams.set('path', path);
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && String(value).length) url.searchParams.set(key, String(value));
+  });
+  const response = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(payload.message || 'TMDB could not complete this request.');
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
+}
+function setHero(movie) {
+  if (!movie) return;
+  heroMovie = movie;
+  $('#hero-backdrop').style.backgroundImage = `url("${movie.backdrop}")`;
+  $('#hero-title').textContent = movie.title;
+  $('#hero-copy').textContent = movie.synopsis;
+  $('.hero-kicker .pill').textContent = 'TRENDING ON TMDB';
+  $('.hero-year').textContent = movie.year;
+  $('.rating-chip').textContent = movie.rating === 'NR' ? '★ NR' : `★ ${movie.rating}`;
+  $('.hero-runtime').textContent = 'FEATURED';
+  $('.meta-genre').textContent = movie.genres.slice(0, 2).join(' / ').toUpperCase() || 'MOVIE';
+}
+async function loadCatalogue() {
+  ['trending-track', 'latest-track', 'originals-track'].forEach(id => {
+    document.getElementById(id).innerHTML = '<div class="empty-state">Loading movies from TMDB…</div>';
+  });
+  try {
+    const [trendingData, latestData, topData] = await Promise.all([
+      tmdb('trending/movie/week', { page: 1 }),
+      tmdb('movie/now_playing', { page: 1, region: 'NG' }),
+      tmdb('movie/top_rated', { page: 1 })
+    ]);
+    catalogue.trending = (trendingData.results || []).map(movie => normaliseMovie(movie, 'trending'));
+    catalogue.latest = (latestData.results || []).map(movie => normaliseMovie(movie, 'latest'));
+    catalogue.topRated = (topData.results || []).map(movie => normaliseMovie(movie, 'top-rated'));
+    allMovies = [];
+    rememberMovies([...catalogue.trending, ...catalogue.latest, ...catalogue.topRated]);
+    renderTrack('trending-track', catalogue.trending.slice(0, 18));
+    renderTrack('latest-track', catalogue.latest.slice(0, 18));
+    renderTrack('originals-track', catalogue.topRated.slice(0, 18));
+    setHero(catalogue.trending[0] || catalogue.latest[0] || catalogue.topRated[0]);
+    renderGenres();
+    updateWatchlist();
+    renderSearchView();
+  } catch (error) {
+    console.error('NxtPlay catalogue error:', error);
+    ['trending-track', 'latest-track', 'originals-track'].forEach(id => {
+      document.getElementById(id).innerHTML = '<div class="empty-state">The movie catalogue could not load. Please refresh the page in a moment.</div>';
+    });
+    $('#hero-copy').textContent = 'NxtPlay could not reach the movie catalogue. Please try again shortly.';
+    toast(error.status === 503 ? 'TMDB is not configured on the server yet.' : 'Could not load movies from TMDB.');
+  }
+}
+async function runSearch() {
+  const query = $('#search-input').value.trim();
+  showingWatchlist = false;
+  if (query.length < 2) {
+    searchSequence += 1;
+    searchResults = [];
+    renderSearchView();
+    if (query.length === 1) $('#search-subtitle').textContent = 'Enter at least two characters to search TMDB.';
+    return;
+  }
+  const sequence = ++searchSequence;
+  renderSearchView('Searching TMDB…');
+  try {
+    const data = await tmdb('search/movie', { query, page: 1, include_adult: 'false' });
+    if (sequence !== searchSequence) return;
+    searchResults = (data.results || []).map(movie => normaliseMovie(movie, 'search'));
+    rememberMovies(searchResults);
+    renderSearchView();
+  } catch (error) {
+    if (sequence !== searchSequence) return;
+    searchResults = [];
+    renderSearchView('Search is temporarily unavailable. Please try again.');
+  }
+}
+function openModal(id) {
+  const element = document.getElementById(id);
+  element.classList.add('open');
+  element.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
+}
+function closeModal(id) {
+  const element = document.getElementById(id);
+  element.classList.remove('open');
+  element.setAttribute('aria-hidden', 'true');
+  if (!$$('.modal-backdrop.open').length) document.body.classList.remove('modal-open');
+}
+function fillDetail(movie) {
+  $('#detail-art').style.backgroundImage = `linear-gradient(90deg,rgba(8,9,16,.2),transparent),url("${movie.backdrop}")`;
+  $('#detail-kicker').textContent = `TMDB · ${movie.year}`;
+  $('#detail-title').textContent = movie.title;
+  $('#detail-meta').innerHTML = `<strong>★ ${escapeHTML(movie.rating)}</strong><span>${escapeHTML(movie.year)}</span><span>${escapeHTML(movie.runtime)}</span><span>${escapeHTML(movie.genres.join(' / ') || movie.genre)}</span>`;
+  $('#detail-synopsis').textContent = movie.synopsis;
+  $('#detail-cast').textContent = movie.cast || 'Cast details not available';
+  $('#detail-runtime').textContent = movie.runtime;
+  $('#detail-genre').textContent = movie.genres.join(', ') || movie.genre;
+  $('#detail-save').innerHTML = watchlist.has(movie.id) ? '<span>✓</span> In my list' : '<span>＋</span> My list';
+  $('#detail-tmdb-link').href = movie.tmdbUrl;
+}
+async function openDetail(movie) {
+  selectedMovie = movie;
+  $('#detail-kicker').textContent = 'LOADING TMDB DETAILS';
+  $('#detail-title').textContent = movie.title;
+  $('#detail-meta').textContent = `${movie.year} · ★ ${movie.rating}`;
+  $('#detail-synopsis').textContent = movie.synopsis;
+  $('#detail-cast').textContent = 'Loading cast…';
+  $('#detail-runtime').textContent = 'Loading…';
+  $('#detail-genre').textContent = movie.genre;
+  $('#detail-trailer').classList.add('hidden');
+  fillDetail(movie);
+  $('#detail-cast').textContent = 'Loading cast…';
+  $('#detail-trailer').classList.add('hidden');
+  openModal('detail-modal');
+  const selectedId = movie.id;
+  try {
+    const details = await tmdb(`movie/${encodeURIComponent(movie.id)}`);
+    if (!selectedMovie || selectedMovie.id !== selectedId) return;
+    const detailed = normaliseMovie(details, movie.category);
+    detailed.runtime = formatRuntime(details.runtime);
+    detailed.genres = (details.genres || []).map(genre => genre.name);
+    detailed.genre = detailed.genres[0] || movie.genre;
+    detailed.cast = (details.credits?.cast || []).slice(0, 5).map(person => person.name).filter(Boolean).join(', ') || 'Cast details unavailable';
+    detailed.tmdbUrl = `https://www.themoviedb.org/movie/${encodeURIComponent(movie.id)}`;
+    detailed.synopsis = details.overview || movie.synopsis;
+    selectedMovie = detailed;
+    movieMap.set(detailed.id, detailed);
+    fillDetail(detailed);
+    const trailer = (details.videos?.results || []).find(video => video.site === 'YouTube' && video.type === 'Trailer' && video.key);
+    if (trailer) {
+      $('#detail-trailer').href = `https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}`;
+      $('#detail-trailer').classList.remove('hidden');
+    }
+  } catch (error) {
+    $('#detail-cast').textContent = 'Cast details unavailable';
+    $('#detail-runtime').textContent = movie.runtime || 'Not listed';
+  }
+}
+function updateWatchlist() {
+  try { localStorage.setItem('nxtplay-watchlist', JSON.stringify([...watchlist])); } catch (error) {}
+  $('#watchlist-count').textContent = watchlist.size;
+  if (selectedMovie) {
+    $('#detail-save').innerHTML = watchlist.has(selectedMovie.id) ? '<span>✓</span> In my list' : '<span>＋</span> My list';
+  }
+}
+
+renderGenres();
+$('#hero-watch').addEventListener('click', () => { if (heroMovie) openDetail(heroMovie); });
+$('#hero-details').addEventListener('click', () => { if (heroMovie) openDetail(heroMovie); });
+$('#genre-filters').addEventListener('click', event => {
+  const button = event.target.closest('[data-genre]');
+  if (!button) return;
+  activeGenre = button.dataset.genre;
+  showingWatchlist = false;
+  renderGenres();
+  renderSearchView();
+});
+$('#search-input').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  showingWatchlist = false;
+  searchTimer = setTimeout(runSearch, 350);
+});
+$('#search-input').addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    event.target.value = '';
+    activeGenre = 'All titles';
+    showingWatchlist = false;
+    searchResults = [];
+    renderGenres();
+    renderSearchView();
+  }
+});
+document.addEventListener('click', event => {
+  const card = event.target.closest('[data-movie]');
+  if (card) {
+    const movie = movieMap.get(String(card.dataset.movie));
+    if (movie) openDetail(movie);
+  }
+});
+document.addEventListener('keydown', event => {
+  if ((event.key === 'Enter' || event.key === ' ') && document.activeElement.matches('[data-movie]')) {
+    event.preventDefault();
+    const movie = movieMap.get(String(document.activeElement.dataset.movie));
+    if (movie) openDetail(movie);
+  }
+  if (event.key === 'Escape') $$('.modal-backdrop.open').forEach(modal => closeModal(modal.id));
+});
+$$('[data-scroll]').forEach(button => button.addEventListener('click', () => {
+  const track = document.getElementById(button.dataset.scroll);
+  track.scrollBy({ left: Number(button.dataset.dir) * track.clientWidth * .8, behavior: 'smooth' });
+}));
+$$('[data-close]').forEach(button => button.addEventListener('click', () => closeModal(button.dataset.close)));
+$$('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', event => {
+  if (event.target === backdrop) closeModal(backdrop.id);
+}));
+$('#detail-save').addEventListener('click', () => {
+  if (!selectedMovie) return;
+  if (watchlist.has(selectedMovie.id)) {
+    watchlist.delete(selectedMovie.id);
+    toast('Removed from My List');
+  } else {
+    watchlist.add(selectedMovie.id);
+    toast('Added to My List');
+  }
+  updateWatchlist();
+  if (showingWatchlist) renderSearchView();
+});
+$('#watchlist-toggle').addEventListener('click', () => {
+  activeGenre = 'All titles';
+  $('#search-input').value = '';
+  searchResults = [];
+  showingWatchlist = true;
+  renderGenres();
+  renderSearchView();
+  $('#search-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#mobile-menu').addEventListener('click', () => $('.main-nav').classList.toggle('open'));
+$$('.nav-link').forEach(link => link.addEventListener('click', () => $('.main-nav').classList.remove('open')));
+document.addEventListener('keydown', event => {
+  if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    event.preventDefault();
+    $('#search-input').focus();
+  }
+});
+loadCatalogue();
