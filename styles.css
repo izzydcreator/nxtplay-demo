@@ -267,3 +267,14 @@ button:disabled{cursor:not-allowed}
 .footer-brand-mark{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:rgba(197,243,107,.12);color:var(--lime);font-size:12px}
 .tmdb-wordmark{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#01b4e4;color:#fff;font:800 11px/1 var(--display);letter-spacing:-.04em}
 @media(max-width:480px){.brand-mark-fallback{width:26px;height:26px;border-radius:8px;font-size:12px}}
+
+/* Inline YouTube trailer modal */
+.trailer-modal{width:min(900px,100%);max-height:calc(100vh - 36px);overflow-y:auto;background:var(--surface,#11131f);border:1px solid rgba(255,255,255,.12);border-radius:16px;position:relative;box-shadow:0 28px 90px rgba(0,0,0,.55);animation:modal-in .3s var(--ease,cubic-bezier(.2,.75,.25,1))}
+.trailer-frame{width:100%;aspect-ratio:16/9;background:#000;border-radius:15px 15px 0 0;overflow:hidden;outline:none}
+.trailer-frame iframe{display:block;width:100%;height:100%;border:0;background:#000}
+.trailer-modal .modal-close{position:absolute;top:12px;right:12px;width:40px;height:40px;background:rgba(8,9,16,.82);border-color:rgba(255,255,255,.3);font-size:20px}
+.trailer-caption{padding:16px 20px 18px}
+.trailer-caption strong{font:700 14px/1.35 var(--display,Manrope,sans-serif);color:#f4f4f8}
+.trailer-caption p{font:400 11px/1.5 var(--body,'DM Sans',sans-serif);color:#a6a9b8;margin-top:4px}
+.trailer-error{margin:0 20px 18px;padding:12px 14px;border:1px solid rgba(255,120,120,.25);border-radius:8px;background:rgba(140,40,48,.14);color:#ffc4c4;font-size:12px}
+@media(max-width:600px){.trailer-backdrop{padding:12px}.trailer-modal{border-radius:12px;max-height:calc(100dvh - 24px)}.trailer-frame{border-radius:11px 11px 0 0}.trailer-modal .modal-close{top:8px;right:8px;width:36px;height:36px}.trailer-caption{padding:13px 15px 15px}}

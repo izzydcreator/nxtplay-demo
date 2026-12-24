@@ -275,6 +275,12 @@ function openModal(id) {
 function closeModal(id) {
   const element = document.getElementById(id);
   if (!element) return;
+  if (id === 'trailer-modal') {
+    const frame = $('#trailer-frame');
+    if (frame) frame.replaceChildren();
+    const error = $('#trailer-error');
+    if (error) error.classList.add('hidden');
+  }
   element.classList.remove('open');
   element.setAttribute('aria-hidden', 'true');
   if (!$$('.modal-backdrop.open').length) {
@@ -303,6 +309,7 @@ async function openDetail(movie) {
   $('#detail-cast').textContent = 'Loading cast…';
   $('#detail-runtime').textContent = 'Loading…';
   $('#detail-genre').textContent = movie.genre;
+  movie.trailerKey = null;
   $('#detail-trailer').classList.add('hidden');
   fillDetail(movie);
   $('#detail-cast').textContent = 'Loading cast…';
@@ -322,10 +329,18 @@ async function openDetail(movie) {
     selectedMovie = detailed;
     movieMap.set(detailed.id, detailed);
     fillDetail(detailed);
-    const trailer = (details.videos?.results || []).find(video => video.site === 'YouTube' && video.type === 'Trailer' && video.key);
-    if (trailer) {
-      $('#detail-trailer').href = `https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}`;
+    const youtubeVideos = (details.videos?.results || []).filter(video =>
+      video.site === 'YouTube' && typeof video.key === 'string' && /^[A-Za-z0-9_-]{6,}$/.test(video.key)
+    );
+    const trailer = ['Trailer', 'Teaser', 'Clip']
+      .map(type => youtubeVideos.find(video => video.type === type))
+      .find(Boolean);
+    detailed.trailerKey = trailer?.key || null;
+    selectedMovie = detailed;
+    if (detailed.trailerKey) {
       $('#detail-trailer').classList.remove('hidden');
+    } else {
+      $('#detail-trailer').classList.add('hidden');
     }
   } catch (error) {
     $('#detail-cast').textContent = 'Cast details unavailable';
@@ -436,6 +451,34 @@ $('#hero-save').addEventListener('click', () => {
   if (watchlist.has(heroMovie.id)) { watchlist.delete(heroMovie.id); toast('Removed from My List'); }
   else { watchlist.add(heroMovie.id); toast('Added to My List'); }
   updateWatchlist();
+});
+$('#detail-trailer').addEventListener('click', event => {
+  event.preventDefault();
+  const videoKey = selectedMovie?.trailerKey;
+  if (!videoKey) return;
+  const frame = $('#trailer-frame');
+  const error = $('#trailer-error');
+  const title = selectedMovie.title || 'NxtPlay';
+  frame.replaceChildren();
+  error.classList.add('hidden');
+  $('#trailer-title').textContent = title;
+  $('#trailer-caption-copy').textContent = 'Official trailer';
+  const iframe = document.createElement('iframe');
+  const embedUrl = new URL('https://www.youtube.com/embed/' + encodeURIComponent(videoKey));
+  embedUrl.searchParams.set('autoplay', '1');
+  embedUrl.searchParams.set('playsinline', '1');
+  embedUrl.searchParams.set('rel', '0');
+  iframe.src = embedUrl.toString();
+  iframe.title = 'Official trailer: ' + title;
+  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  iframe.allowFullscreen = true;
+  iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+  iframe.addEventListener('error', () => {
+    console.error('NxtPlay trailer iframe failed to load:', iframe.src);
+    error.classList.remove('hidden');
+  }, { once: true });
+  frame.appendChild(iframe);
+  openModal('trailer-modal');
 });
 $('#detail-stream').addEventListener('click', () => {
   if (!selectedMovie) return;
