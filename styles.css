@@ -261,3 +261,9 @@ button:disabled{cursor:not-allowed}
   .skeleton-poster,.skeleton-line{animation:none}
   *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Deploy-safe brand marks: the repository PNG remains intact; direct static deploy uses crisp text/icon fallbacks. */
+.brand-mark-fallback{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,rgba(197,243,107,.18),rgba(151,133,255,.2));border:1px solid rgba(197,243,107,.34);color:var(--lime);font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.footer-brand-mark{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:rgba(197,243,107,.12);color:var(--lime);font-size:12px}
+.tmdb-wordmark{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#01b4e4;color:#fff;font:800 11px/1 var(--display);letter-spacing:-.04em}
+@media(max-width:480px){.brand-mark-fallback{width:26px;height:26px;border-radius:8px;font-size:12px}}
