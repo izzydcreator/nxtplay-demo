@@ -23,6 +23,9 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 let activeGenre = 'All titles';
 let selectedMovie = null;
 let heroMovie = null;
+let heroIndex = 0;
+let heroTimer = null;
+let lastFocusedElement = null;
 let catalogue = { trending: [], latest: [], topRated: [] };
 let allMovies = [];
 let searchResults = [];
@@ -175,6 +178,15 @@ async function tmdb(path, params = {}) {
 function setHero(movie) {
   if (!movie) return;
   heroMovie = movie;
+  const matchingIndex = catalogue.trending.findIndex(item => item.id === movie.id);
+  if (matchingIndex >= 0) heroIndex = matchingIndex;
+  if ($('#hero-current')) $('#hero-current').textContent = String(heroIndex + 1).padStart(2, '0');
+  if ($('#hero-total')) $('#hero-total').textContent = String(Math.max(1, catalogue.trending.length)).padStart(2, '0');
+  const progress = $('#hero-progress');
+  if (progress) {
+    progress.style.transition = 'none'; progress.style.width = '0%';
+    requestAnimationFrame(() => { progress.style.transition = 'width 8s linear'; progress.style.width = '100%'; });
+  }
   $('#hero-backdrop').style.backgroundImage = `url("${movie.backdrop}")`;
   $('#hero-title').textContent = movie.title;
   $('#hero-copy').textContent = movie.synopsis;
@@ -184,10 +196,21 @@ function setHero(movie) {
   $('.hero-runtime').textContent = 'FEATURED';
   $('.meta-genre').textContent = movie.genres.slice(0, 2).join(' / ').toUpperCase() || 'MOVIE';
 }
+function renderSkeletons() {
+  const skeleton = Array.from({ length: 7 }, () => '<div class="movie-skeleton" aria-hidden="true"><span class="skeleton-poster"></span><span class="skeleton-line"></span><span class="skeleton-line short"></span></div>').join('');
+  ['trending-track', 'latest-track', 'originals-track'].forEach(id => { document.getElementById(id).innerHTML = skeleton; });
+}
+function showHeroAt(index) {
+  if (!catalogue.trending.length) return;
+  heroIndex = (index + catalogue.trending.length) % catalogue.trending.length;
+  setHero(catalogue.trending[heroIndex]);
+}
+function startHeroRotation() {
+  clearInterval(heroTimer);
+  if (catalogue.trending.length > 1) heroTimer = setInterval(() => showHeroAt(heroIndex + 1), 8000);
+}
 async function loadCatalogue() {
-  ['trending-track', 'latest-track', 'originals-track'].forEach(id => {
-    document.getElementById(id).innerHTML = '<div class="empty-state">Loading movies from TMDB…</div>';
-  });
+  renderSkeletons();
   try {
     const [trendingData, latestData, topData] = await Promise.all([
       tmdb('trending/movie/week', { page: 1 }),
@@ -203,13 +226,14 @@ async function loadCatalogue() {
     renderTrack('latest-track', catalogue.latest.slice(0, 18));
     renderTrack('originals-track', catalogue.topRated.slice(0, 18));
     setHero(catalogue.trending[0] || catalogue.latest[0] || catalogue.topRated[0]);
+    startHeroRotation();
     renderGenres();
     updateWatchlist();
     renderSearchView();
   } catch (error) {
     console.error('NxtPlay catalogue error:', error);
     ['trending-track', 'latest-track', 'originals-track'].forEach(id => {
-      document.getElementById(id).innerHTML = '<div class="empty-state">The movie catalogue could not load. Please refresh the page in a moment.</div>';
+      document.getElementById(id).innerHTML = '<div class="error-state"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>The movie catalogue could not load. Check your connection and try again.</span><button class="retry-button" type="button" data-retry>Retry</button></div>';
     });
     $('#hero-copy').textContent = 'NxtPlay could not reach the movie catalogue. Please try again shortly.';
     toast(error.status === 503 ? 'TMDB is not configured on the server yet.' : 'Could not load movies from TMDB.');
@@ -241,15 +265,22 @@ async function runSearch() {
 }
 function openModal(id) {
   const element = document.getElementById(id);
+  if (!element) return;
+  lastFocusedElement = document.activeElement;
   element.classList.add('open');
   element.setAttribute('aria-hidden', 'false');
   document.body.classList.add('modal-open');
+  requestAnimationFrame(() => element.querySelector('.modal-close, button, a[href]')?.focus());
 }
 function closeModal(id) {
   const element = document.getElementById(id);
+  if (!element) return;
   element.classList.remove('open');
   element.setAttribute('aria-hidden', 'true');
-  if (!$$('.modal-backdrop.open').length) document.body.classList.remove('modal-open');
+  if (!$$('.modal-backdrop.open').length) {
+    document.body.classList.remove('modal-open');
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') lastFocusedElement.focus();
+  }
 }
 function fillDetail(movie) {
   $('#detail-art').style.backgroundImage = `linear-gradient(90deg,rgba(8,9,16,.2),transparent),url("${movie.backdrop}")`;
@@ -260,7 +291,7 @@ function fillDetail(movie) {
   $('#detail-cast').textContent = movie.cast || 'Cast details not available';
   $('#detail-runtime').textContent = movie.runtime;
   $('#detail-genre').textContent = movie.genres.join(', ') || movie.genre;
-  $('#detail-save').innerHTML = watchlist.has(movie.id) ? '<span>✓</span> In my list' : '<span>＋</span> My list';
+  $('#detail-save').innerHTML = watchlist.has(movie.id) ? '<i class="fa-solid fa-check" aria-hidden="true"></i> In my list' : '<i class="fa-regular fa-bookmark" aria-hidden="true"></i> My list';
   $('#detail-tmdb-link').href = movie.tmdbUrl;
 }
 async function openDetail(movie) {
@@ -305,8 +336,9 @@ function updateWatchlist() {
   try { localStorage.setItem('nxtplay-watchlist', JSON.stringify([...watchlist])); } catch (error) {}
   $('#watchlist-count').textContent = watchlist.size;
   if (selectedMovie) {
-    $('#detail-save').innerHTML = watchlist.has(selectedMovie.id) ? '<span>✓</span> In my list' : '<span>＋</span> My list';
+    $('#detail-save').innerHTML = watchlist.has(selectedMovie.id) ? '<i class="fa-solid fa-check" aria-hidden="true"></i> In my list' : '<i class="fa-regular fa-bookmark" aria-hidden="true"></i> My list';
   }
+  if (heroMovie && $('#hero-save')) $('#hero-save').innerHTML = watchlist.has(heroMovie.id) ? '<i class="fa-solid fa-check" aria-hidden="true"></i><span>Saved</span>' : '<i class="fa-regular fa-bookmark" aria-hidden="true"></i><span>Save</span>';
 }
 
 renderGenres();
@@ -348,7 +380,16 @@ document.addEventListener('keydown', event => {
     const movie = movieMap.get(String(document.activeElement.dataset.movie));
     if (movie) openDetail(movie);
   }
+  const activeModal = $('.modal-backdrop.open');
   if (event.key === 'Escape') $$('.modal-backdrop.open').forEach(modal => closeModal(modal.id));
+  if (event.key === 'Tab' && activeModal) {
+    const focusables = [...activeModal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(node => node.offsetParent !== null);
+    if (focusables.length) {
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  }
 });
 $$('[data-scroll]').forEach(button => button.addEventListener('click', () => {
   const track = document.getElementById(button.dataset.scroll);
@@ -379,8 +420,32 @@ $('#watchlist-toggle').addEventListener('click', () => {
   renderSearchView();
   $('#search-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
-$('#mobile-menu').addEventListener('click', () => $('.main-nav').classList.toggle('open'));
-$$('.nav-link').forEach(link => link.addEventListener('click', () => $('.main-nav').classList.remove('open')));
+$('#mobile-menu').addEventListener('click', () => {
+  const menu = $('.main-nav'); const open = menu.classList.toggle('open');
+  $('#mobile-menu').setAttribute('aria-expanded', String(open));
+});
+$$('.nav-link').forEach(link => link.addEventListener('click', () => {
+  $('.main-nav').classList.remove('open'); $('#mobile-menu').setAttribute('aria-expanded', 'false');
+  $$('.nav-link').forEach(item => item.classList.toggle('active', item === link));
+}));
+window.addEventListener('scroll', () => $('.site-header')?.classList.toggle('is-scrolled', window.scrollY > 24), { passive: true });
+$('#hero-prev').addEventListener('click', () => { showHeroAt(heroIndex - 1); startHeroRotation(); });
+$('#hero-next').addEventListener('click', () => { showHeroAt(heroIndex + 1); startHeroRotation(); });
+$('#hero-save').addEventListener('click', () => {
+  if (!heroMovie) return;
+  if (watchlist.has(heroMovie.id)) { watchlist.delete(heroMovie.id); toast('Removed from My List'); }
+  else { watchlist.add(heroMovie.id); toast('Added to My List'); }
+  updateWatchlist();
+});
+$('#detail-stream').addEventListener('click', () => {
+  if (!selectedMovie) return;
+  $('#player-title').textContent = selectedMovie.title;
+  $('#player-caption-copy').textContent = 'Streaming is not enabled in this discovery demo. Playback sources can be connected separately.';
+  openModal('player-modal');
+});
+$('#player-play').addEventListener('click', () => toast('No playback source is connected yet.'));
+$('#detail-download').addEventListener('click', () => $('#download-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+document.addEventListener('click', event => { if (event.target.closest('[data-retry]')) loadCatalogue(); });
 document.addEventListener('keydown', event => {
   if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
     event.preventDefault();
