@@ -278,3 +278,13 @@ button:disabled{cursor:not-allowed}
 .trailer-caption p{font:400 11px/1.5 var(--body,'DM Sans',sans-serif);color:#a6a9b8;margin-top:4px}
 .trailer-error{margin:0 20px 18px;padding:12px 14px;border:1px solid rgba(255,120,120,.25);border-radius:8px;background:rgba(140,40,48,.14);color:#ffc4c4;font-size:12px}
 @media(max-width:600px){.trailer-backdrop{padding:12px}.trailer-modal{border-radius:12px;max-height:calc(100dvh - 24px)}.trailer-frame{border-radius:11px 11px 0 0}.trailer-modal .modal-close{top:8px;right:8px;width:36px;height:36px}.trailer-caption{padding:13px 15px 15px}}
+
+/* Inline trailer player: preserve the 16:9 canvas and make modal controls keyboard-visible. */
+.trailer-modal{isolation:isolate;overscroll-behavior:contain}
+.trailer-frame{position:relative;display:block;width:100%;aspect-ratio:16/9;min-height:0}
+.trailer-frame iframe{position:absolute;inset:0;width:100%;height:100%}
+.trailer-modal .modal-close:focus-visible,.trailer-frame:focus-visible{outline:2px solid var(--lime,#c5f36b);outline-offset:3px}
+@media(max-width:600px){
+  .trailer-modal{width:100%;max-height:calc(100dvh - 24px);overflow-y:auto}
+  .trailer-frame{flex:0 0 auto;aspect-ratio:16/9}
+}
