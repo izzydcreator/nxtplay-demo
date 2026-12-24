@@ -1,29 +1,21 @@
 # NxtPlay — Unlimited Entertainment
 
-NxtPlay is a responsive movie-discovery demo. Its catalogue, posters, backdrops, release dates, ratings, genres, synopses and cast details are retrieved from The Movie Database (TMDB).
+NxtPlay is a responsive movie-discovery demo powered by The Movie Database (TMDB). It retrieves titles, posters, backdrops, release dates, ratings, genres, synopses, cast details and available trailer metadata.
 
-## TMDB integration
+## Current static-site integration
 
-- The browser calls the same-origin `/api/tmdb` Vercel function.
-- The serverless function proxies an allow-listed subset of TMDB v3 endpoints.
-- The TMDB Read Access Token is stored as the Vercel sensitive environment variable `TMDB_API_READ_ACCESS_TOKEN`.
-- The token is never included in browser JavaScript or committed to this repository.
-- The proxy caches catalogue and detail responses at the Vercel edge.
-- The initial catalogue uses weekly trending movies, now-playing movies in Nigeria, and top-rated movies.
-- Search uses TMDB's movie search endpoint. Movie details include credits and trailer metadata.
+The deployed static frontend calls TMDB v3 directly using the v3 `api_key` query parameter. This key is a public client credential and is visible to visitors in browser requests and the JavaScript bundle. The private TMDB Read Access Token is not exposed in the frontend. TMDB's official documentation describes both v3 API-key and Bearer-token authentication: https://developer.themoviedb.org/docs/authentication-application.
 
-## Setup
-
-Add `TMDB_API_READ_ACCESS_TOKEN` in Vercel Project Settings → Environment Variables. Use the sensitive type and Production/Preview targets, then redeploy.
+The homepage shows weekly trending movies, now-playing titles in Nigeria, and top-rated movies. Search uses TMDB's movie-search endpoint. Details include credits and trailer metadata where available. Artwork uses TMDB image paths.
 
 ## Attribution
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. Movie and television data and images are provided by TMDB. The TMDB logo and attribution appear in the website footer. See [TMDB's API FAQ](https://developer.themoviedb.org/docs/faq) and [authentication documentation](https://developer.themoviedb.org/docs/authentication-application).
+This product uses the TMDB API but is not endorsed or certified by TMDB. Movie data and images are provided by TMDB. TMDB attribution appears in the footer. See https://developer.themoviedb.org/docs/faq.
 
-## Download integration
+## Future server-side deployment
 
-External download providers are not connected in this update. The details page reserves the download action for a later integration with authorised sources. NxtPlay does not host movie files.
+`api/tmdb.js` contains a credential-protected server proxy that uses the Vercel environment variable `TMDB_API_READ_ACCESS_TOKEN`. The current direct-file Vercel deployment path is serving static assets only; enable the Vercel Git integration/build pipeline before switching the frontend to this server route.
 
-## Local preview
+## Downloads
 
-Serve this folder from a local web server with a compatible serverless-function runtime to exercise `/api/tmdb`; the frontend is not intended to call TMDB directly with a secret token.
+External download providers are not connected in this update. NxtPlay does not host movie files.

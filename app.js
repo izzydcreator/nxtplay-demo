@@ -1,8 +1,10 @@
 /* NxtPlay — live catalogue powered by The Movie Database (TMDB).
-   The TMDB Read Access Token is only used by /api/tmdb on the server.
+   This static deployment uses the TMDB v3 API key. It is a public client credential
+   and is visible in browser requests. Never put the private Read Access Token here.
    External download providers are intentionally not connected in this phase.
 */
-const TMDB_API = '/api/tmdb';
+const TMDB_API_KEY = 'db3f0bff171242c939167057882f6564';
+const TMDB_API_BASE = 'https://api.themoviedb.org/3/';
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/';
 const imageFallback = 'https://placehold.co/600x900/171a27/c5f36b?text=NxtPlay';
 const backdropFallback = 'https://placehold.co/1600x900/11131f/c5f36b?text=NxtPlay';
@@ -148,15 +150,23 @@ function renderSearchView(message = '') {
     : `<div class="empty-state">${showingWatchlist ? 'Your list is waiting. Save a movie to keep it close.' : 'No movies found. Try another search or genre.'}</div>`;
 }
 async function tmdb(path, params = {}) {
-  const url = new URL(TMDB_API, window.location.origin);
-  url.searchParams.set('path', path);
+  const safePath = String(path).replace(/^\/+|\/+$/g, '');
+  if (!/^(trending\/movie\/(day|week)|movie\/(now_playing|popular|top_rated|upcoming)|search\/movie|movie\/\d{1,12})$/.test(safePath)) {
+    throw new Error('This TMDB endpoint is not available in NxtPlay.');
+  }
+  const url = new URL(safePath, TMDB_API_BASE);
+  url.searchParams.set('api_key', TMDB_API_KEY);
+  url.searchParams.set('language', 'en-US');
+  if (safePath.startsWith('movie/') && /^movie\/\d+$/.test(safePath)) {
+    url.searchParams.set('append_to_response', 'credits,videos');
+  }
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && String(value).length) url.searchParams.set(key, String(value));
   });
   const response = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(payload.message || 'TMDB could not complete this request.');
+    const error = new Error(payload.status_message || 'TMDB could not complete this request.');
     error.status = response.status;
     throw error;
   }
